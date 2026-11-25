@@ -7,7 +7,7 @@ export type CodeSnippet = {
 // Project order (9 projects total):
 //   0. Al-Bashir Academy LMS Portal
 //   1. Rafaab
-//   2. Your Studio: Logo Portfolio
+//   2. Trivera (Sanity CMS-powered e-commerce)
 //   3. Cybersecurity Engineer Portfolio
 //   4. Baca
 //   5. Is There Light? (Coming Soon; null)
@@ -125,59 +125,114 @@ function pad(n: number) {
 }`,
   },
 
-  // 3. Your Studio; LogoCard component with masonry grid + lightbox (TypeScript/React)
+  // 3. Trivera; Sanity CMS product schema + GROQ query (TypeScript)
   {
     language: "typescript",
-    filename: "your-studio/logo-card.tsx",
-    code: `'use client';
-
-import * as React from 'react';
-import Image from 'next/image';
-import { cn } from '@/lib/utils';
-import type { Logo } from '@/data/logos';
-
-interface LogoCardProps {
-  logo: Logo;
-  index: number;
-  onOpen: (logo: Logo) => void;
-}
+    filename: "trivera/sanity-schema.ts",
+    code: `import { defineType, defineField } from 'sanity';
 
 /**
- * Your Studio; LogoCard.
- * Masonry grid card with hover overlay, palette swatches,
- * and click-to-open lightbox behavior.
+ * Trivera; Product schema for Sanity CMS.
+ * Every product on the marketplace is authored here, in Sanity Studio.
+ * Sellers, categories, and reviews are all reference fields so a single
+ * edit propagates everywhere the product appears on the storefront.
  */
-export function LogoCard({ logo, index, onOpen }: LogoCardProps) {
-  return (
-    <article
-      className="group relative cursor-pointer animate-fade-up"
-      style={{ animationDelay: \`\${Math.min(index, 12) * 0.04}s\` }}
-      onClick={() => onOpen(logo)}
-    >
-      <div className={cn(
-        'relative aspect-square overflow-hidden bg-card border border-border',
-        'transition-all duration-500 group-hover:border-gold'
-      )}>
-        <Image
-          src={\`/logos/\${logo.slug}.png\`}
-          alt={\`\${logo.name} - \${logo.style} logo for \${logo.industry}\`}
-          fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-contain transition-transform duration-700 group-hover:scale-[1.04]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-        <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
-          <div className="text-white text-base truncate" style={{ fontFamily: 'var(--font-serif)' }}>
-            {logo.name}
-          </div>
-          <div className="text-[10px] tracking-[0.2em] uppercase text-white/60 truncate">
-            {logo.industry} · {logo.style}
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}`,
+export const product = defineType({
+  name: 'product',
+  title: 'Product',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'name',
+      title: 'Product Name',
+      type: 'string',
+      validation: (Rule) => Rule.required().min(3).max(120),
+    }),
+    defineField({
+      name: 'slug',
+      title: 'Slug',
+      type: 'slug',
+      options: { source: 'name', maxLength: 96 },
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'price',
+      title: 'Price (NGN)',
+      type: 'number',
+      validation: (Rule) => Rule.required().positive(),
+    }),
+    defineField({
+      name: 'compareAtPrice',
+      title: 'Compare-At Price (for slashed pricing)',
+      type: 'number',
+    }),
+    defineField({
+      name: 'variants',
+      title: 'Variants',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            { name: 'name', title: 'Variant Name', type: 'string' },
+            { name: 'value', title: 'Variant Value', type: 'string' },
+          ],
+        },
+      ],
+    }),
+    defineField({
+      name: 'seller',
+      title: 'Seller',
+      type: 'reference',
+      to: [{ type: 'seller' }],
+    }),
+    defineField({
+      name: 'images',
+      title: 'Product Images',
+      type: 'array',
+      of: [{ type: 'image', options: { hotspot: true } }],
+      validation: (Rule) => Rule.required().min(1),
+    }),
+    defineField({
+      name: 'body',
+      title: 'Description',
+      type: 'array',
+      of: [{ type: 'block' }],
+    }),
+  ],
+  preview: {
+    select: { title: 'name', subtitle: 'price', media: 'images.0' },
+  },
+});
+
+/**
+ * Trivera; GROQ query for a single product with seller and reviews.
+ * Used by the product detail page (app/product/[slug]/page.tsx).
+ * The "discountPercent" projection is computed at query time so the
+ * storefront never has to do math on the client.
+ */
+export const productBySlugQuery = \`*[_type == "product" && slug.current == $slug][0]{
+  name,
+  slug,
+  price,
+  compareAtPrice,
+  "discountPercent": round((1 - price / compareAtPrice) * 100),
+  variants,
+  images,
+  body,
+  seller->{
+    name,
+    rating,
+    shipOnTime,
+    chatResponse,
+  },
+  "reviews": *[_type == "review" && product._ref == ^._id]{
+    author,
+    rating,
+    body,
+    createdAt
+  } | order(createdAt desc)
+}\`;`,
   },
 
   // 3.5 Cybersecurity Engineer Portfolio; matrix rain + CTF challenge (TypeScript)
@@ -297,7 +352,7 @@ export class WordByWordReader {
 }`,
   },
 
-  // 5.5 Is There Light? — Coming Soon (no source code yet)
+  // 5.5 Is There Light? Coming Soon (no source code yet)
   null,
 
   // 8. Cyber-Words; game loop (JavaScript)
