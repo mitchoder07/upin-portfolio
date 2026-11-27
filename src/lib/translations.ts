@@ -429,7 +429,7 @@ export const translations: Record<Locale, Translation> = {
           gradient: "linear-gradient(135deg, #db2777 0%, #f97316 50%, #1a1a2e 100%)",
           image: "/portfolio-images/trivera.png",
           githubUrl: "https://github.com/mitchoder07/trivera",
-          liveUrl: "https://trivera.vercel.app",
+          liveUrl: "https://trivera-black.vercel.app",
         },
         {
           name: "Cybersecurity Engineer Portfolio",
@@ -985,7 +985,7 @@ export const translations: Record<Locale, Translation> = {
           gradient: "linear-gradient(135deg, #db2777 0%, #f97316 50%, #1a1a2e 100%)",
           image: "/portfolio-images/trivera.png",
           githubUrl: "https://github.com/mitchoder07/trivera",
-          liveUrl: "https://trivera.vercel.app",
+          liveUrl: "https://trivera-black.vercel.app",
         },
         {
           name: "Cybersecurity Engineer Portfolio",
@@ -1541,7 +1541,7 @@ export const translations: Record<Locale, Translation> = {
           gradient: "linear-gradient(135deg, #db2777 0%, #f97316 50%, #1a1a2e 100%)",
           image: "/portfolio-images/trivera.png",
           githubUrl: "https://github.com/mitchoder07/trivera",
-          liveUrl: "https://trivera.vercel.app",
+          liveUrl: "https://trivera-black.vercel.app",
         },
         {
           name: "Cybersecurity Engineer Portfolio",
@@ -2096,7 +2096,7 @@ export const translations: Record<Locale, Translation> = {
           gradient: "linear-gradient(135deg, #db2777 0%, #f97316 50%, #1a1a2e 100%)",
           image: "/portfolio-images/trivera.png",
           githubUrl: "https://github.com/mitchoder07/trivera",
-          liveUrl: "https://trivera.vercel.app",
+          liveUrl: "https://trivera-black.vercel.app",
         },
         {
           name: "Cybersecurity Engineer Portfolio",
@@ -2652,7 +2652,7 @@ export const translations: Record<Locale, Translation> = {
           gradient: "linear-gradient(135deg, #db2777 0%, #f97316 50%, #1a1a2e 100%)",
           image: "/portfolio-images/trivera.png",
           githubUrl: "https://github.com/mitchoder07/trivera",
-          liveUrl: "https://trivera.vercel.app",
+          liveUrl: "https://trivera-black.vercel.app",
         },
         {
           name: "Cybersecurity Engineer Portfolio",
@@ -3208,7 +3208,7 @@ export const translations: Record<Locale, Translation> = {
           gradient: "linear-gradient(135deg, #db2777 0%, #f97316 50%, #1a1a2e 100%)",
           image: "/portfolio-images/trivera.png",
           githubUrl: "https://github.com/mitchoder07/trivera",
-          liveUrl: "https://trivera.vercel.app",
+          liveUrl: "https://trivera-black.vercel.app",
         },
         {
           name: "Cybersecurity Engineer Portfolio",
@@ -3764,7 +3764,7 @@ export const translations: Record<Locale, Translation> = {
           gradient: "linear-gradient(135deg, #db2777 0%, #f97316 50%, #1a1a2e 100%)",
           image: "/portfolio-images/trivera.png",
           githubUrl: "https://github.com/mitchoder07/trivera",
-          liveUrl: "https://trivera.vercel.app",
+          liveUrl: "https://trivera-black.vercel.app",
         },
         {
           name: "Cybersecurity Engineer Portfolio",
