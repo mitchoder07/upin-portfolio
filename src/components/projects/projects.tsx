@@ -276,7 +276,7 @@ export function Projects() {
               </div>
 
               {/* Description */}
-              <p className="mb-6 break-words text-sm leading-relaxed text-foreground/75 sm:text-base">
+              <p className="mb-6 break-words text-sm leading-relaxed text-foreground/90 sm:text-base">
                 {active.description}
               </p>
 
