@@ -909,4 +909,167 @@ const LazyPhotos = {
 WhatsAppFlow.init();
 LazyPhotos.init();`,
   },
+
+  // FLUX; Zustand wallet store with instant balance updates after swap, send, buy, stake
+  {
+    language: "typescript",
+    filename: "flux/wallet-store.ts",
+    code: `import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+/**
+ * FLUX; Wallet store.
+ * Zustand drives all state. Balances update instantly after every
+ * swap, send, buy, or stake. No refetch, no loading spinners on
+ * actions the user just confirmed.
+ */
+
+interface Asset {
+  ticker: string;       // 'USDT', 'ETH', 'BTC', 'NGN'...
+  name: string;         // 'Tether USD'
+  balance: number;      // 1250.00
+  usdPrice: number;     // 1.00 for USDT, ~3400 for ETH
+  change24h: number;    // 0.012 = +1.2%
+  sparkline: number[];  // last 24 hourly prices
+  network: string;      // 'ERC-20', 'TRC-20', 'BEP-20', 'Solana', 'Polygon'
+}
+
+interface Transaction {
+  id: string;
+  type: 'send' | 'receive' | 'swap' | 'buy' | 'stake';
+  asset: string;
+  amount: number;
+  status: 'completed' | 'pending' | 'failed';
+  timestamp: number;
+  hash: string;
+  counterparty?: string;
+  network?: string;
+  fee?: number;
+}
+
+interface WalletState {
+  assets: Asset[];
+  transactions: Transaction[];
+  // Actions
+  send: (asset: string, amount: number, to: string, network: string) => void;
+  receive: (asset: string, amount: number, from: string) => void;
+  swap: (payAsset: string, payAmount: number, receiveAsset: string, receiveAmount: number) => void;
+  buy: (asset: string, amount: number, ngnAmount: number) => void;
+  stake: (asset: string, amount: number) => void;
+  totalUsd: () => number;
+}
+
+export const useWalletStore = create<WalletState>()(
+  persist(
+    (set, get) => ({
+      assets: SEED_ASSETS,
+      transactions: SEED_TRANSACTIONS,
+
+      send: (asset, amount, to, network) => {
+        set((state) => ({
+          assets: state.assets.map((a) =>
+            a.ticker === asset
+              ? { ...a, balance: a.balance - amount }
+              : a
+          ),
+          transactions: [
+            {
+              id: crypto.randomUUID(),
+              type: 'send',
+              asset,
+              amount: -amount,
+              status: 'completed',
+              timestamp: Date.now(),
+              hash: generateHash(),
+              counterparty: to,
+              network,
+              fee: estimateFee(network),
+            },
+            ...state.transactions,
+          ],
+        }));
+        toast.success('Transaction sent');
+      },
+
+      swap: (payAsset, payAmount, receiveAsset, receiveAmount) => {
+        set((state) => ({
+          assets: state.assets.map((a) => {
+            if (a.ticker === payAsset) return { ...a, balance: a.balance - payAmount };
+            if (a.ticker === receiveAsset) return { ...a, balance: a.balance + receiveAmount };
+            return a;
+          }),
+          transactions: [
+            {
+              id: crypto.randomUUID(),
+              type: 'swap',
+              asset: receiveAsset,
+              amount: receiveAmount,
+              status: 'completed',
+              timestamp: Date.now(),
+              hash: generateHash(),
+            },
+            ...state.transactions,
+          ],
+        }));
+        toast.success('Swap completed');
+      },
+
+      buy: (asset, amount, ngnAmount) => {
+        set((state) => ({
+          assets: state.assets.map((a) =>
+            a.ticker === asset ? { ...a, balance: a.balance + amount } : a
+          ),
+          transactions: [
+            {
+              id: crypto.randomUUID(),
+              type: 'buy',
+              asset,
+              amount,
+              status: 'completed',
+              timestamp: Date.now(),
+              hash: generateHash(),
+            },
+            ...state.transactions,
+          ],
+        }));
+        toast.success('Purchase completed');
+      },
+
+      stake: (asset, amount) => {
+        set((state) => ({
+          assets: state.assets.map((a) =>
+            a.ticker === asset ? { ...a, balance: a.balance - amount } : a
+          ),
+        }));
+        toast.success('Staked ' + amount + ' ' + asset);
+      },
+
+      receive: (asset, amount, from) => {
+        set((state) => ({
+          assets: state.assets.map((a) =>
+            a.ticker === asset ? { ...a, balance: a.balance + amount } : a
+          ),
+          transactions: [
+            {
+              id: crypto.randomUUID(),
+              type: 'receive',
+              asset,
+              amount,
+              status: 'completed',
+              timestamp: Date.now(),
+              hash: generateHash(),
+              counterparty: from,
+            },
+            ...state.transactions,
+          ],
+        }));
+      },
+
+      totalUsd: () =>
+        get().assets.reduce((sum, a) => sum + a.balance * a.usdPrice, 0),
+    }),
+    { name: 'flux-wallet' }
+  )
+);`,
+  },
 ];
