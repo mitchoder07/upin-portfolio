@@ -33,6 +33,10 @@ const caseStudies: CaseStudy[] = [
     images: ["/figma/landing-1.png", "/figma/landing-2.png", "/figma/landing-3.png", "/figma/landing-4.png", "/figma/landing-5.png", "/figma/landing-6.png"],
     figmaUrl: "https://www.figma.com/design/sk46trFFnbC8Xuc9jY1xOG/Landing-Pages?node-id=0-1&p=f&t=A5nXFNhNEMVPHL7D-0",
   },
+  {
+    images: ["/figma/flux-1.png", "/figma/flux-2.png", "/figma/flux-3.png", "/figma/flux-4.png"],
+    figmaUrl: "https://www.figma.com/design/kpDsKQLLX7HnPQfQnAhC8R/Untitled?node-id=5-1618&t=rA5kaeCMCt9qbdG8-0",
+  },
 ];
 
 const IMAGE_INTERVAL = 3000;
